@@ -1,0 +1,60 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="ContextMenu">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#B526364E"/>
+        <GradientStop Offset="1" Color="#D01D2B40"/>
+      </LinearGradientBrush>
+    </Setter>
+    <Setter Property="Foreground" Value="#F4F7FD"/>
+    <Setter Property="BorderBrush" Value="#70D8EDFF"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="Padding" Value="7"/>
+    <Setter Property="MinWidth" Value="190"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI"/>
+  </Style>
+  <Style Selector="MenuItem">
+    <Setter Property="Padding" Value="12,8"/>
+    <!-- Reserve the highlight border: hover must not resize a pointer-placed popup. -->
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="MinHeight" Value="36"/>
+  </Style>
+  <Style Selector="MenuItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="#36B3D8FF"/>
+    <Setter Property="BorderBrush" Value="#30E4F2FF"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+  <Style Selector="MenuItem /template/ Popup > Border">
+    <Setter Property="CornerRadius" Value="16"/>
+  </Style>
+  <Style Selector="Separator">
+    <Setter Property="Background" Value="#26FFFFFF"/>
+    <Setter Property="Margin" Value="8,4"/>
+  </Style>
+  <Style Selector="ContextMenu.aurora">
+    <Setter Property="Padding" Value="5"/>
+    <Setter Property="MinWidth" Value="204"/>
+    <Setter Property="MaxWidth" Value="400"/>
+    <Setter Property="CornerRadius" Value="15"/>
+  </Style>
+  <Style Selector="ContextMenu.aurora MenuItem">
+    <Setter Property="Padding" Value="7,3"/>
+    <Setter Property="MinHeight" Value="27"/>
+    <Setter Property="CornerRadius" Value="7"/>
+  </Style>
+  <Style Selector="ContextMenu.aurora MenuItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="#2677EB"/>
+    <Setter Property="CornerRadius" Value="7"/>
+  </Style>
+  <Style Selector="ContextMenu.aurora MenuItem:selected">
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style Selector="ContextMenu.aurora Separator">
+    <Setter Property="Background" Value="#36232629"/>
+    <Setter Property="Margin" Value="9,4"/>
+  </Style>
+</Styles>

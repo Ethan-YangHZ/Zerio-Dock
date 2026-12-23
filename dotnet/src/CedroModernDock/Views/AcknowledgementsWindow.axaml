@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CedroModernDock.ViewModels"
+        x:Class="CedroModernDock.Views.AcknowledgementsWindow"
+        x:DataType="vm:AcknowledgementsViewModel"
+        Title="{Binding Title}"
+        Width="500" Height="460" MinWidth="380" MinHeight="300"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        Background="#1F2D43" RequestedThemeVariant="Dark" FontFamily="Segoe UI, Microsoft YaHei UI">
+    <Window.Styles><StyleInclude Source="/Styles/SettingsTheme.axaml"/></Window.Styles>
+
+    <!-- Reserved for the QR code when artwork is supplied. -->
+    <Grid />
+</Window>

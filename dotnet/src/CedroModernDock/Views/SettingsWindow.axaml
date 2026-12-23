@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CedroModernDock.ViewModels" x:Class="CedroModernDock.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel" Title="{Binding WindowTitle}" Icon="/Assets/branding/nexus-256.png"
+        Width="870" Height="744" MinWidth="720" MinHeight="480" CanResize="True" ShowInTaskbar="True"
+        RequestedThemeVariant="Light" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14"
+        WindowStartupLocation="CenterScreen" Closed="OnClosed">
+  <Window.Styles>
+    <StyleInclude Source="/Styles/SettingsWindowTheme.axaml" />
+  </Window.Styles>
+  <TabControl Name="SettingsPages" Classes="settings" TabStripPlacement="Left" SelectedIndex="0" SelectionChanged="OnPageChanged">
+        <TabItem AutomationProperties.Name="{Binding TabGeneral}">
+          <TabItem.Header>
+            <Grid ColumnDefinitions="30,*" ColumnSpacing="10">
+              <Border Classes="navGlyph general"><TextBlock Classes="glyph" Text="" /></Border>
+              <TextBlock Grid.Column="1" Classes="navLabel" Text="{Binding TabGeneral}" VerticalAlignment="Center" />
+            </Grid>
+          </TabItem.Header>
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0">
+            <StackPanel Spacing="16">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="sectionLabel" Text="{Binding BehaviorTitle}" />
+                <Border Classes="card rows">
+                  <StackPanel>
+                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding StartWithWindowsText}" />
+                      <ToggleSwitch Name="StartupToggle" Grid.Column="1" IsChecked="{Binding IsAutoStartEnabled,Mode=TwoWay}" AutomationProperties.Name="{Binding StartWithWindowsText}" />
+                    </Grid>
+                    <Border Classes="rowLine" />
+                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="在 Dock 显示开始菜单" />
+                      <ToggleSwitch Name="StartMenuToggle" Grid.Column="1" IsChecked="{Binding StartMenuEnabled,Mode=TwoWay}" AutomationProperties.Name="在 Dock 显示开始菜单" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+              <StackPanel Spacing="8">
+                <TextBlock Classes="sectionLabel" Text="Dock 行为" />
+                <Border Classes="card rows">
+                  <StackPanel>
+                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="启用自动隐藏" />
+                      <ToggleSwitch Name="DockAutoHideToggle" Grid.Column="1" IsChecked="{Binding DockAutoHide,Mode=TwoWay}" AutomationProperties.Name="启用自动隐藏" />
+                    </Grid>
+                    <TextBlock Classes="description warning" IsVisible="{Binding HasAutoHideError}" Text="{Binding AutoHideSaveError}" Margin="0,0,0,10" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+              <TextBlock Classes="description" Text="{Binding SaveHint}" />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem AutomationProperties.Name="{Binding NavAppearance}">
+          <TabItem.Header>
+            <Grid ColumnDefinitions="30,*" ColumnSpacing="10">
+              <Border Classes="navGlyph appearance"><TextBlock Classes="glyph" Text="" /></Border>
+              <TextBlock Grid.Column="1" Classes="navLabel" Text="{Binding NavAppearance}" VerticalAlignment="Center" />
+            </Grid>
+          </TabItem.Header>
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14" SizeChanged="OnSettingsCardsSizeChanged" Name="AppearanceLayout">
+                <StackPanel Spacing="8" VerticalAlignment="Top">
+                  <TextBlock Name="ThemeHeading" Classes="sectionLabel" Text="主题" />
+                  <Border Classes="card">
+                    <StackPanel Name="ThemeSettings" Spacing="10">
+                      <TextBlock Classes="heading" Text="图标排列"/>
+                      <StackPanel>
+                        <Grid ColumnDefinitions="128,*,42" ColumnSpacing="10">
+                          <TextBlock Text="图标大小" VerticalAlignment="Center" />
+                          <Slider Name="AuroraIconSizeSlider" Grid.Column="1" Minimum="16" Maximum="80"
+                                  TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True"
+                                  Value="{Binding AuroraIconSize,Mode=TwoWay}" AutomationProperties.Name="图标大小" />
+                          <TextBlock Grid.Column="2" Classes="value" Text="{Binding AuroraIconSize}"
+                                     HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="128,*,42" ColumnSpacing="10">
+                          <TextBlock Text="图标间距" VerticalAlignment="Center" />
+                          <Slider Name="AuroraGapSlider" Grid.Column="1" Minimum="0" Maximum="32"
+                                  TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True"
+                                  Value="{Binding AuroraGap,Mode=TwoWay}" AutomationProperties.Name="图标间距" />
+                          <TextBlock Grid.Column="2" Classes="value" Text="{Binding AuroraGap}"
+                                     HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                      </StackPanel>
+                      <TextBlock Classes="heading" Text="鼠标悬停" Margin="0,7,0,0"/>
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="悬停放大" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <ToggleSwitch Name="AuroraMagnificationEnabledControl" Grid.Column="1" IsChecked="{Binding AuroraMagnificationEnabled,Mode=TwoWay}" AutomationProperties.Name="悬停放大" />
+                      </Grid>
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="最大放大（%）" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <NumericUpDown Name="AuroraMagnificationControl" Grid.Column="1" Width="116" Minimum="100" Maximum="250" Increment="2" Value="{Binding AuroraMagnification,Mode=TwoWay}" IsEnabled="{Binding AuroraMagnificationEnabled}" AutomationProperties.Name="最大放大（%）" />
+                      </Grid>
+                      <TextBlock Classes="heading" Text="应用启动" Margin="0,7,0,0"/>
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="启动时跳动" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <ToggleSwitch Name="LaunchBounceToggle" Grid.Column="1" IsChecked="{Binding AuroraLaunchBounceEnabled,Mode=TwoWay}" AutomationProperties.Name="启动时跳动" />
+                      </Grid>
+                      <TextBlock Classes="description warning" Text="{Binding DockMaterialSaveError}"
+                                 IsVisible="{Binding DockMaterialSaveError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+                <StackPanel Spacing="14" VerticalAlignment="Top" Grid.Row="1">
+                  <Border Classes="card">
+                    <StackPanel Spacing="6">
+                      <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Classes="heading" Text="将窗口最小化到应用图标" TextWrapping="Wrap" />
+                          <TextBlock Classes="description" Text="开启后不再单独显示窗口缩略图。右键点击应用图标可选择要恢复的窗口。" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Name="MinimizeIntoAppIconToggle" Grid.Column="1" VerticalAlignment="Center"
+                                      IsChecked="{Binding MinimizeIntoAppIcon,Mode=TwoWay}" AutomationProperties.Name="将窗口最小化到应用图标" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Grid>
+              <TextBlock Classes="description" Text="{Binding SaveHint}" />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Name="ShortcutsPage" AutomationProperties.Name="{Binding NavShortcuts}">
+          <TabItem.Header>
+            <Grid ColumnDefinitions="30,*" ColumnSpacing="10">
+              <Border Classes="navGlyph shortcuts"><TextBlock Classes="glyph" Text="" /></Border>
+              <TextBlock Grid.Column="1" Classes="navLabel" Text="{Binding NavShortcuts}" VerticalAlignment="Center" />
+            </Grid>
+          </TabItem.Header>
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0">
+            <Grid ColumnDefinitions="*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14"
+                  VerticalAlignment="Top" SizeChanged="OnSettingsCardsSizeChanged">
+              <Border Classes="card">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="heading" Text="{Binding LaunchpadShortcutTitle}" />
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Name="RecordLaunchpadShortcutButton" Content="{Binding LaunchpadShortcutDisplay}" Click="OnRecordLaunchpadShortcut" MinWidth="140" Margin="0,0,8,4" AutomationProperties.Name="{Binding LaunchpadShortcutTitle}" />
+                    <Button Content="{Binding ShortcutClearLabel}" Click="OnClearLaunchpadShortcut" Margin="0,0,0,4" />
+                  </WrapPanel>
+                  <TextBlock Text="{Binding LaunchpadShortcutStatus}" Classes="value" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Grid.Row="1">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="heading" Text="{Binding RevealShortcutTitle}" />
+                  <TextBlock Classes="description" Text="{Binding RevealShortcutHelper}" />
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Name="RecordShortcutButton" Content="{Binding ShortcutDisplay}" Click="OnRecordShortcut" MinWidth="140" Margin="0,0,8,4" AutomationProperties.Name="{Binding ShortcutEditLabel}" />
+                    <Button Name="ClearShortcutButton" Content="{Binding ShortcutClearLabel}" Click="OnClearShortcut" Margin="0,0,8,4" />
+                    <Button Name="AllowRevealButton" Content="{Binding ShortcutRestoreLabel}" Click="OnAllowReveal" IsVisible="{Binding IsRevealBlocked}" Margin="0,0,0,4" />
+                  </WrapPanel>
+                  <TextBlock Classes="description" Text="{Binding ShortcutHint}" />
+                  <TextBlock Name="ShortcutStatusText" Text="{Binding ShortcutStatus}" Classes="value" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem AutomationProperties.Name="{Binding NavAbout}">
+          <TabItem.Header>
+            <Grid ColumnDefinitions="30,*" ColumnSpacing="10">
+              <Border Classes="navGlyph about"><TextBlock Classes="glyph" Text="" /></Border>
+              <TextBlock Grid.Column="1" Classes="navLabel" Text="{Binding NavAbout}" VerticalAlignment="Center" />
+            </Grid>
+          </TabItem.Header>
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,16,0">
+            <Grid ColumnDefinitions="*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14" SizeChanged="OnSettingsCardsSizeChanged">
+              <Border Classes="card" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Image Source="/Assets/branding/nexus-256.png" Width="56" Height="56" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                      <TextBlock Text="Zerio Dock" FontSize="22" FontWeight="Bold" />
+                      <TextBlock Text="{Binding ProjectVersion}" Classes="value" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border Classes="card" VerticalAlignment="Top" Grid.Row="1">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="heading" Text="{Binding RepositoryLabel}" />
+                  <Button Classes="link" Click="OnOpenRepository">
+                    <TextBlock Text="{Binding RepositoryDisplay}" TextWrapping="Wrap" Classes="value" />
+                  </Button>
+                  <Border Classes="divider" Margin="0,4" />
+                  <TextBlock Classes="heading" Text="{Binding LicenseLabel}" />
+                  <Button Classes="link" Click="OnOpenLicense" Content="GNU GPL-3.0 ↗" />
+                  <TextBlock Classes="description" Text="{Binding OpenSourceText}" />
+                  <Button Content="{Binding AcknowledgementsText}" Click="OnAcknowledgements" HorizontalAlignment="Left" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+        </TabItem>
+  </TabControl>
+</Window>

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>Zerio Dock</Product>
+    <Version>1.3.2</Version>
+    <AssemblyTitle>Zerio Dock</AssemblyTitle>
+    <Description>Zerio Dock</Description>
+    <ApplicationIcon>Assets\branding\nexus.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="4" />
+    <None Include="..\..\THIRD-PARTY-NOTICES\Windhawk-Taskbar-Dock-Animation.txt" Link="THIRD-PARTY-NOTICES\Windhawk-Taskbar-Dock-Animation.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Folder Include="Models\" />
+    <!-- Keep original artwork in the source tree, outside the runtime bundle. -->
+    <AvaloniaResource Include="Assets\**"
+                      Exclude="Assets\branding\deskhub-256.png;Assets\branding\deskhub-32.png;Assets\branding\deskhub-source.png;Assets\branding\deskhub.ico;Assets\branding\nexus-source.png;Assets\avalonia-logo.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.12" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.12" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.12" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.12" />
+    <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.12">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.1" />
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CedroModernDock.Infrastructure.Windows\CedroModernDock.Infrastructure.Windows.csproj" />
+    <ProjectReference Include="..\CedroModernDock.Core\CedroModernDock.Core.csproj" />
+  </ItemGroup>
+</Project>

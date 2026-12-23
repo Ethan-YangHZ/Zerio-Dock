@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CedroModernDock.ViewModels"
+        x:Class="CedroModernDock.Views.AddWindowsModulesWindow"
+        x:DataType="vm:AddWindowsModulesViewModel"
+        Title="{Binding Title}"
+        Width="480" Height="440"
+        MinWidth="360" MinHeight="240"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        Background="#1F2D43" RequestedThemeVariant="Dark" FontFamily="Segoe UI, Microsoft YaHei UI">
+    <Window.Styles><StyleInclude Source="/Styles/SettingsTheme.axaml"/></Window.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Orientation="Vertical" Spacing="16" Margin="24">
+        <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" Foreground="White"/>
+        <TextBlock Text="{Binding Subtitle}" FontSize="13" Foreground="#BAC6D9" TextWrapping="Wrap"/>
+        <ListBox Name="ModulesList" ItemsSource="{Binding ModuleNames}"
+                 SelectedIndex="{Binding SelectedIndex}"
+                 Background="#182537" Foreground="White"
+                 BorderBrush="#455369" BorderThickness="1"
+                 MinHeight="210" MaxHeight="210"
+                 Margin="0,4,0,0">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:WindowsModuleEntry">
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,1">
+                        <Image Source="{Binding Icon}" Width="18" Height="18"
+                               Stretch="Uniform" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Name}" FontSize="15" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" Foreground="#FFB9B9" TextWrapping="Wrap"/>
+        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+        <Button Name="AddAllModulesButton" Content="全部添加" Click="OnAddAll" Padding="20,8"/>
+        <Button Name="AddSelectedModuleButton" Content="{Binding AddButtonText}"
+                Click="OnAddSelected"
+                HorizontalAlignment="Right"
+                Background="#007ACC" Foreground="White"
+                Padding="20,8" BorderBrush="Transparent"/>
+        </StackPanel>
+    </StackPanel>
+    </ScrollViewer>
+</Window>

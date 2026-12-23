@@ -1,0 +1,82 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package Name="Zerio Dock"
+           Manufacturer="Cedro"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="D913D973-3953-4E41-B58E-728E5E9974C3"
+           Language="2052" Codepage="65001"
+           Scope="perMachine">
+
+    <!-- Same UpgradeCode across releases lets a new MSI replace the previous
+         one and remove its files (the Windows Installer uninstalls the old
+         product after the new files land). config.json lives in %APPDATA%,
+         outside the install directory, so it is never touched. -->
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="已安装更新版本的 [ProductName]。"
+                  AllowSameVersionUpgrades="yes" />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="IconApp" SourceFile="nexus.ico" />
+    <Property Id="ARPPRODUCTICON" Value="IconApp" />
+
+    <!-- GPL-3.0 shown on the license agreement page. -->
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <!-- Launch the dock when the install finishes (checkbox on the finish
+         dialog, checked by default). WixShellExec launches unelevated in the
+         installing user's session. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="启动 Zerio Dock" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApp" Order="1"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Zerio Dock" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuDir" Name="Zerio Dock" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="CMP_MainExe" Guid="*">
+        <File Id="FILE_Exe" Source="$(PayloadDirectory)\CedroModernDock.exe" KeyPath="yes">
+          <Shortcut Id="S_Desktop" Directory="DesktopFolder" Name="Zerio Dock" />
+          <Shortcut Id="S_StartMenu" Directory="AppMenuDir" Name="Zerio Dock" />
+        </File>
+      </Component>
+      <Files Include="$(PayloadDirectory)\**">
+        <Exclude Files="$(PayloadDirectory)\CedroModernDock.exe" />
+      </Files>
+      <Component Id="CMP_AppMenuCleanup" Guid="*">
+        <RemoveFolder Id="R_AppMenu" Directory="AppMenuDir" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\CedroModernDock" Name="installed"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="Complete" Title="Zerio Dock" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+
+    <Property Id="INSTALLFOLDER" Secure="yes" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+  </Package>
+
+  <Fragment>
+    <!-- Launches the installed dock unelevated (WixUnelevatedShellExec in the
+         Util extension's utilca.dll), reading the target from
+         WixUnelevatedShellExecTarget, which resolves the [#FILE_Exe] formatted
+         path when the action runs after the install completes. -->
+    <CustomAction Id="LaunchApp" DllEntry="WixUnelevatedShellExec"
+                  Execute="immediate" Return="ignore" Impersonate="yes"
+                  BinaryRef="Wix4UtilCA_X64" />
+    <Property Id="WixUnelevatedShellExecTarget" Value="[#FILE_Exe]" />
+  </Fragment>
+</Wix>
+
+

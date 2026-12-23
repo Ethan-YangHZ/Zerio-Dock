@@ -1,0 +1,277 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:CedroModernDock.Views"
+        xmlns:vm="using:CedroModernDock.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="80"
+        x:Class="CedroModernDock.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Zerio Dock"
+        Icon="/Assets/branding/nexus-256.png"
+        Width="500" Height="80"
+        CanResize="False"
+        SystemDecorations="None"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        SizeToContent="Manual"
+        UseLayoutRounding="False">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Window.Resources>
+        <DataTemplate x:Key="ApplicationItemTemplate" x:DataType="vm:RunningAppViewModel">
+                        <Button Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0" MinWidth="0" MinHeight="0"
+                                Padding="0"
+                                Cursor="Hand"
+AutomationProperties.Name="{Binding Label}"
+                                ToolTip.Tip="{Binding Label}"
+                                RenderTransformOrigin="50%, 50%"
+                                Click="OnRunningAppClicked"
+
+                                >
+
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                                    <Setter Property="Background" Value="Transparent" />
+                                </Style>
+                                <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                                    <Setter Property="Background" Value="Transparent" />
+                                </Style>
+                            </Button.Styles>
+
+                            <!-- AuroraFloor draws running indicators outside the icon tile. -->
+                            <StackPanel Orientation="Vertical" Spacing="0"
+                                        HorizontalAlignment="Center">
+                                <Image Source="{Binding Icon}"
+                                       Width="{Binding IconSize}"
+                                       Height="{Binding IconSize}"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+    </Window.Resources>
+    <Window.Styles>
+        <Style Selector="Window Image.separator">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+        <Style Selector="Window Button:pressed Image">
+            <Setter Property="Opacity" Value="0.55"/>
+        </Style>
+        <Style Selector="Window Button">
+            <Setter Property="ToolTip.ServiceEnabled" Value="False"/>
+            <!-- Translate the launch image past its tile without moving the hit target or running mark. -->
+            <Setter Property="ClipToBounds" Value="False"/>
+        </Style>
+        <Style Selector="ToolTip">
+            <Setter Property="Background" Value="#ED28364A"/>
+            <Setter Property="Foreground" Value="#F4F7FD"/>
+            <Setter Property="BorderBrush" Value="#70D8EDFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,5"/>
+        </Style>
+        <Style Selector="Button#LaunchpadButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button#LaunchpadButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ScrollContentPresenter"><Setter Property="ClipToBounds" Value="False"/></Style>
+        <Style Selector="ToolTip TextBlock">
+            <Setter Property="MaxWidth" Value="360"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Styles>
+    <!-- Dock bar: rounded background with items -->
+    <Grid>
+    <Canvas IsHitTestVisible="False">
+        <Border x:Name="DockSurface" Background="{Binding DockBackground}"
+                CornerRadius="{Binding DockCornerRadius}" />
+    </Canvas>
+    <local:AuroraFloor Name="AuroraMaterial" IsVisible="False" IsHitTestVisible="False"/>
+    <Border x:Name="DockBar"
+            Background="Transparent"
+            CornerRadius="{Binding DockCornerRadius}"
+            Padding="0"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            ClipToBounds="False">
+
+        <ScrollViewer ClipToBounds="False" Name="DockViewport" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" PointerWheelChanged="OnDockWheel">
+        <StackPanel Name="DockItemsLayout" Margin="{Binding DisplayMargin}" Orientation="{Binding DockOrientation}" Spacing="{Binding DisplaySpacing}">
+            <Button Name="LaunchpadButton" Click="OnLaunchpadClick" AutomationProperties.Name="启动台" ToolTip.Tip="启动台" Background="Transparent" BorderThickness="0" MinWidth="0" MinHeight="0" Padding="0">
+              <Image Source="{Binding LaunchpadIconImage}" Width="{Binding DisplayIconSize}" Height="{Binding DisplayIconSize}" Stretch="Uniform"/>
+            </Button>
+            <!-- Pinned dock items -->
+            <ItemsControl ClipToBounds="False" x:Name="PinnedItems" ItemsSource="{Binding AppItems}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="{Binding DockOrientation}" Spacing="{Binding DisplaySpacing}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DockItemViewModel">
+                        <Button Command="{Binding ClickCommand}"
+                                CommandParameter="{Binding}"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0" MinWidth="0" MinHeight="0"
+                                Padding="0"
+                                Cursor="Hand"
+AutomationProperties.Name="{Binding Label}"
+                                ToolTip.Tip="{Binding Label}"
+                                RenderTransformOrigin="50%, 50%"
+
+                                >
+
+                            <Button.Styles>
+                                <!-- The Fluent theme paints a gray hover/pressed background
+                                     on the button's template part; dock items must stay
+                                     background-free (scoped styles override the theme). -->
+                                <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                                    <Setter Property="Background" Value="Transparent" />
+                                </Style>
+                                <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                                    <Setter Property="Background" Value="Transparent" />
+                                </Style>
+                            </Button.Styles>
+
+                            <!-- AuroraFloor draws running indicators outside the icon tile. -->
+                            <StackPanel Orientation="Vertical" Spacing="0"
+                                        HorizontalAlignment="Center">
+                                <Image Source="{Binding Icon}"
+                                       Width="{Binding IconSize}"
+                                       Height="{Binding IconSize}"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Separator between pinned applications and the dynamic middle area -->
+            <Image Classes="separator" Name="WaveSeparatorHorizontal" Source="/Assets/icons/open-softwares-separator-1.png"
+                   Width="{Binding DisplaySeparatorSize}" Height="{Binding DisplayIconSize}"
+                   Stretch="Uniform"
+                   VerticalAlignment="Center"
+                   Margin="0"
+                   IsVisible="{Binding ShowHorizontalSeparator}"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <Image Classes="separator" Name="WaveSeparatorVertical" Source="/Assets/icons/open-softwares-separator-2.png"
+                   Width="{Binding DisplayIconSize}" Height="{Binding DisplaySeparatorSize}"
+                   Stretch="Uniform"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Margin="0"
+                   IsVisible="{Binding ShowVerticalSeparator}"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+
+            <ItemsControl Name="RecentItems" ClipToBounds="False" ItemsSource="{Binding RunningApps}" IsVisible="{Binding HasRunningApps}" ItemTemplate="{StaticResource ApplicationItemTemplate}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="{Binding DockOrientation}" Spacing="{Binding DisplaySpacing}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <Image Classes="separator" Name="RightSeparatorHorizontal" Source="/Assets/icons/open-softwares-separator-1.png"
+                   Width="{Binding DisplaySeparatorSize}" Height="{Binding DisplayIconSize}" Stretch="Uniform" VerticalAlignment="Center"
+                   Margin="0" IsVisible="{Binding ShowRightHorizontalSeparator}"/>
+            <Image Classes="separator" Name="RightSeparatorVertical" Source="/Assets/icons/open-softwares-separator-2.png"
+                   Width="{Binding DisplayIconSize}" Height="{Binding DisplaySeparatorSize}" Stretch="Uniform" HorizontalAlignment="Center"
+                   Margin="0" IsVisible="{Binding ShowRightVerticalSeparator}"/>
+            <ItemsControl ClipToBounds="False" x:Name="FolderItems" ItemsSource="{Binding FolderItems}" IsVisible="{Binding HasFolderItems}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="{Binding DockOrientation}" Spacing="{Binding DisplaySpacing}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DockItemViewModel">
+                        <Button Command="{Binding ClickCommand}"
+                                CommandParameter="{Binding}"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0" MinWidth="0" MinHeight="0"
+                                Padding="0"
+                                Cursor="Hand"
+AutomationProperties.Name="{Binding Label}"
+                                ToolTip.Tip="{Binding Label}"
+                                RenderTransformOrigin="50%, 50%"
+
+                                >
+
+                            <Button.Styles>
+                                <!-- The Fluent theme paints a gray hover/pressed background
+                                     on the button's template part; dock items must stay
+                                     background-free (scoped styles override the theme). -->
+                                <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                                    <Setter Property="Background" Value="Transparent" />
+                                </Style>
+                                <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                                    <Setter Property="Background" Value="Transparent" />
+                                </Style>
+                            </Button.Styles>
+
+                            <!-- AuroraFloor draws running indicators outside the icon tile. -->
+                            <StackPanel Orientation="Vertical" Spacing="0"
+                                        HorizontalAlignment="Center">
+                                <Image Source="{Binding Icon}"
+                                       Width="{Binding IconSize}"
+                                       Height="{Binding IconSize}"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl Name="MinimizedItems" ItemsSource="{Binding MinimizedWindows}" ClipToBounds="False" IsVisible="{Binding HasMinimizedWindows}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="{Binding DockOrientation}" Spacing="{Binding DisplaySpacing}"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:MinimizedWindowViewModel">
+                    <Button Click="OnMinimizedWindowClicked" ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            MinWidth="0" MinHeight="0" Cursor="Hand">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+                            <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+                        </Button.Styles>
+                        <StackPanel Spacing="0">
+                              <Grid Name="WindowCard" Width="{Binding IconSize}" Height="{Binding IconSize}">
+                                <Border Name="WindowThumbnail" Background="Transparent" BorderThickness="0" Height="{Binding ThumbnailHeight}" VerticalAlignment="Center"/>
+                                <Border Name="WindowBadge" Width="{Binding BadgeSize}" Height="{Binding BadgeSize}" Background="#FFF0F5FC" BorderBrush="#D3A5BCD7" BorderThickness="1" CornerRadius="5" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                    <Image Source="{Binding Icon}" Width="{Binding BadgeGlyphSize}" Height="{Binding BadgeGlyphSize}" Stretch="Uniform"/>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Button>
+                </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl Name="TerminalItems" ClipToBounds="False" ItemsSource="{Binding TerminalItems}"
+                          ItemTemplate="{ReflectionBinding #FolderItems.ItemTemplate}" IsVisible="{Binding HasTerminalItems}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="{Binding DockOrientation}" Spacing="{Binding DisplaySpacing}"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </StackPanel>
+        </ScrollViewer>
+    </Border>
+    <Border Name="DropMarker" Background="#4D9EFF" IsVisible="False" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
+    <Canvas IsHitTestVisible="False">
+        <Border Name="CaptionTip" IsVisible="False" Background="#E9F3F5F4" CornerRadius="2" Width="11" Height="11" RenderTransform="rotate(45deg)" />
+        <Border Name="AuroraCaption" IsVisible="False" Background="#EDF3F5F4" BorderBrush="#CFFFFFFF"
+                BorderThickness="1" CornerRadius="18" Padding="13,4" MaxWidth="280" BoxShadow="0 2 6 0 #29000000">
+            <TextBlock Name="AuroraCaptionText" Foreground="#16181A" FontSize="13"
+                       TextTrimming="CharacterEllipsis" MaxLines="1"/>
+        </Border>
+    </Canvas>
+    </Grid>
+</Window>
